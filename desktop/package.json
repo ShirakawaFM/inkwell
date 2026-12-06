@@ -1,0 +1,46 @@
+{
+  "name": "inkwell-desktop",
+  "version": "1.0.0",
+  "description": "墨池 Inkwell — 本地优先的 AI 课件生成与讲解工具",
+  "main": "main.cjs",
+  "author": "ShirakawaFM",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.25.0"
+  },
+  "build": {
+    "appId": "com.shirakawafm.inkwell",
+    "productName": "Inkwell",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "icon.ico",
+      "server/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico"
+    },
+    "portable": {
+      "artifactName": "Inkwell.exe"
+    },
+    "asar": true,
+    "compression": "maximum"
+  }
+}

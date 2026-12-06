@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>墨池 Inkwell</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2325414A'/%3E%3Cpath d='M6 8h12M6 12h8M6 16h10' stroke='%23E8F0ED' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="scene-bg" aria-hidden="true"></div>
+
+<!-- ============ 顶栏 ============ -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg>
+    </div>
+    <div>
+      <div class="brand-text">墨池</div>
+      <div class="brand-sub">本机模型 · 真实解析</div>
+    </div>
+  </div>
+
+  <div class="tb-spacer"></div>
+
+  <div class="tb-status" id="tbStatus">
+    <span class="dot" id="tbDot"></span>
+    <span id="tbText">正在检测</span>
+  </div>
+  <button class="btn btn-quiet btn-sm" id="btnRecheck" title="重新检测">
+    <svg class="ic-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+    <span>检测</span>
+  </button>
+</header>
+
+<div class="shell">
+
+  <!-- ============ 步骤轨道 ============ -->
+  <nav class="rail" id="rail">
+    <div class="rail-title">学习流程</div>
+
+    <button class="step" data-step="0" data-state="active">
+      <span class="step-num">1</span>
+      <span class="step-body">
+        <span class="step-name">接入模型</span>
+        <span class="step-note" data-note="0">选择本机可用模型</span>
+      </span>
+    </button>
+    <button class="step" data-step="1" data-state="locked" disabled>
+      <span class="step-num">2</span>
+      <span class="step-body">
+        <span class="step-name">学习材料</span>
+        <span class="step-note" data-note="1">上传资料或粘贴文字</span>
+      </span>
+    </button>
+    <button class="step" data-step="2" data-state="locked" disabled>
+      <span class="step-num">3</span>
+      <span class="step-body">
+        <span class="step-name">生成课件</span>
+        <span class="step-note" data-note="2">AI 拆解成课件</span>
+      </span>
+    </button>
+    <button class="step" data-step="3" data-state="locked" disabled>
+      <span class="step-num">4</span>
+      <span class="step-body">
+        <span class="step-name">课件</span>
+        <span class="step-note" data-note="3">逐页查看与调整</span>
+      </span>
+    </button>
+    <button class="step" data-step="4" data-state="locked" disabled>
+      <span class="step-num">5</span>
+      <span class="step-body">
+        <span class="step-name">上课</span>
+        <span class="step-note" data-note="4">逐句讲解与提问</span>
+      </span>
+    </button>
+
+    <div class="rail-foot">
+      <div class="rail-foot-txt" id="railFoot">
+        资料只在本机处理，不上传到第三方。
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============ 内容区 ============ -->
+  <main class="main">
+
+    <!-- ---------- 视图 1：接入模型 ---------- -->
+    <section class="view on" id="view-setup">
+      <div class="view-head">
+        <div class="view-kicker">第一步</div>
+        <h1 class="view-title">接入本机模型</h1>
+        <p class="view-desc">
+          程序会自动发现本机正在运行的 magpie 网关。下面的模型列表来自真实探测，不是预设清单。
+        </p>
+      </div>
+
+      <div class="card" id="statusCard">
+        <div class="card-head">
+          <div class="card-title">网关状态</div>
+          <button class="btn btn-ghost btn-sm" id="btnProbe">
+            <svg class="ic-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+            重新检测
+          </button>
+        </div>
+        <div class="card-body">
+          <div id="statusBody">
+            <div class="hint">正在检测…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="modelCard" hidden style="margin-top:16px">
+        <div class="card-head">
+          <div class="card-title">选择模型</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="hint-sm" id="modelCount"></span>
+            <button class="btn btn-ghost btn-sm" id="btnAddProvider">
+              <svg class="ic-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              其他服务
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="model-list" id="modelList"></div>
+          <div class="hint-sm" style="margin-top:12px">
+            生成课件和讲解会用同一个模型。带「快」标记的响应明显更快。
+            本机 magpie 之外，也可以接入 DeepSeek、OpenAI、Kimi、通义千问等任何 OpenAI 兼容接口。
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:20px">
+        <button class="btn btn-primary" id="btnSetupNext" disabled>下一步：添加学习材料</button>
+      </div>
+    </section>
+
+    <!-- ---------- 视图 2：学习材料 ---------- -->
+    <section class="view" id="view-material">
+      <div class="view-head">
+        <div class="view-kicker">第二步</div>
+        <h1 class="view-title">添加学习材料</h1>
+        <p class="view-desc">
+          上传教材、讲义或试卷，也可以直接粘贴文字。PDF 的文字在本机解析，同时保留页数信息。
+        </p>
+      </div>
+
+      <div class="seg" id="matSeg" style="margin-bottom:18px">
+        <div class="seg-ink" id="matInk"></div>
+        <button class="seg-btn" data-mat="file" data-on="1">上传文件</button>
+        <button class="seg-btn" data-mat="image" data-on="0">拍照识题</button>
+        <button class="seg-btn" data-mat="text" data-on="0">粘贴文字</button>
+      </div>
+
+      <!-- 文件 -->
+      <div class="card" id="matFile">
+        <div class="card-body">
+          <div class="drop" id="dropZone">
+            <svg class="drop-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+            <div class="drop-title">把 PDF 或文本文件拖到这里</div>
+            <div class="drop-desc">支持 PDF、TXT、Markdown，单个文件不超过 40MB</div>
+            <input type="file" id="fileInput" accept=".pdf,.txt,.md,.markdown,application/pdf,text/plain" hidden>
+          </div>
+          <div id="fileResult" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <!-- 图片 -->
+      <div class="card" id="matImage" hidden>
+        <div class="card-body">
+          <div class="drop" id="imgZone">
+            <svg class="drop-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-4.5 4.5 4 3-2.5L20 17"/>
+            </svg>
+            <div class="drop-title">上传题目照片</div>
+            <div class="drop-desc">图片会交给视觉模型转成文字，需要选一个带「视觉」标记的模型</div>
+            <input type="file" id="imgInput" accept="image/*" hidden>
+          </div>
+          <div id="imgResult" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <!-- 文字 -->
+      <div class="card" id="matText" hidden>
+        <div class="card-body">
+          <div class="field">
+            <label class="field-label" for="matTextArea">把要学的内容粘贴进来</label>
+            <textarea class="textarea" id="matTextArea" placeholder="例如：教材某一节的正文、老师发的讲义、一道题和它的解析…"></textarea>
+            <div class="field-help">
+              <span id="textCount">0</span> 字 · 至少 30 字才能生成课件
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-body">
+            <div class="field">
+              <label class="field-label" for="optSubject">学科（可选）</label>
+              <input class="input" id="optSubject" placeholder="例如 数学、物理、化学">
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="field">
+              <label class="field-label" for="optFocus">本次重点（可选）</label>
+              <input class="input" id="optFocus" placeholder="例如 只想弄懂顶点公式怎么来的">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:20px">
+        <button class="btn btn-ghost" id="btnMatBack">上一步</button>
+        <button class="btn btn-primary" id="btnMatNext" disabled>下一步：生成课件</button>
+      </div>
+    </section>
+
+    <!-- ---------- 视图 3：生成课件 ---------- -->
+    <section class="view" id="view-generate">
+      <div class="view-head">
+        <div class="view-kicker">第三步</div>
+        <h1 class="view-title">生成课件</h1>
+        <p class="view-desc">
+          模型会把你给的资料拆成课件结构：先定大纲，再逐页写出要点和公式。
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="row-2" style="margin-bottom:18px">
+            <div class="field">
+              <label class="field-label" for="optPages">课件页数</label>
+              <div class="pages-row">
+                <div class="pages-quick" id="pagesQuick">
+                  <button class="pages-chip" data-pages="6">6</button>
+                  <button class="pages-chip" data-pages="8">8</button>
+                  <button class="pages-chip" data-pages="10">10</button>
+                  <button class="pages-chip" data-pages="12">12</button>
+                </div>
+                <input class="input pages-input" id="optPages" type="number" min="3" max="24" step="1" value="8">
+              </div>
+              <div class="field-help">3 到 24 页之间任意填写。页数越多，生成越慢。</div>
+            </div>
+            <div class="field">
+              <label class="field-label">资料概况</label>
+              <div class="input" id="optSummary" style="display:flex;align-items:center;color:var(--tx2);font-size:12.5px">
+                尚未添加资料
+              </div>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="stage-list" id="stageList">
+              <div class="stage" data-stage="prepare"><span class="stage-marker"></span><span>整理资料</span><span class="stage-time"></span></div>
+              <div class="stage" data-stage="generate"><span class="stage-marker"></span><span>生成课件结构</span><span class="stage-time"></span></div>
+              <div class="stage" data-stage="parse"><span class="stage-marker"></span><span>校验结构</span><span class="stage-time"></span></div>
+              <div class="stage" data-stage="done"><span class="stage-marker"></span><span>完成</span><span class="stage-time"></span></div>
+            </div>
+            <div class="bar" style="margin-top:14px"><div class="bar-fill" id="genBar"></div></div>
+          </div>
+
+          <div id="genMsg" style="margin-top:16px"></div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:20px">
+        <button class="btn btn-ghost" id="btnGenBack">上一步</button>
+        <button class="btn btn-primary" id="btnGenStart">开始生成</button>
+      </div>
+    </section>
+
+    <!-- ---------- 视图 4：课件 ---------- -->
+    <section class="view" id="view-deck">
+      <div class="view-head">
+        <div class="view-kicker">第四步</div>
+        <h1 class="view-title" id="deckTitle">课件</h1>
+        <p class="view-desc" id="deckDesc"></p>
+      </div>
+
+      <div class="deck-wrap">
+        <div class="deck-stage" id="deckStage"></div>
+        <div class="deck-nav">
+          <button class="deck-arrow" id="deckPrev" title="上一页">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M15 6 9 12l6 6"/></svg>
+          </button>
+          <div class="deck-dots" id="deckDots"></div>
+          <span class="deck-pg" id="deckPg">01 / 01</span>
+          <button class="deck-arrow" id="deckNext" title="下一页">
+            <svg class="ic" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:20px">
+        <button class="btn btn-ghost" id="btnDeckRegen">重新生成</button>
+        <button class="btn btn-ghost" id="btnDeckExport">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          导出 JSON
+        </button>
+        <button class="btn btn-primary" id="btnDeckLearn">开始上课</button>
+      </div>
+    </section>
+
+    <!-- ---------- 视图 5：上课 ---------- -->
+    <section class="view" id="view-learn">
+      <div class="view-head">
+        <div class="view-kicker">第五步</div>
+        <div class="view-head-row">
+          <h1 class="view-title">上课</h1>
+          <button class="btn btn-ghost btn-sm" id="btnImmersive">
+            <svg class="ic-sm" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+            全屏
+          </button>
+        </div>
+        <p class="view-desc">
+          老师会按节拍逐句讲解。想追问时，用鼠标在幻灯片上圈出那一处。
+        </p>
+      </div>
+
+      <div class="learn">
+        <div class="learn-stage">
+          <div class="deck-stage" id="learnStage"></div>
+          <div class="learn-canvas" id="learnCanvas">
+            <svg id="inkSvg" viewBox="0 0 1280 720" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="learn-flag" id="learnFlag">
+            <svg class="ic-sm" viewBox="0 0 24 24"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
+            <span id="learnFlagText">按住鼠标圈出想问的地方</span>
+          </div>
+        </div>
+
+        <aside class="learn-side">
+          <!-- 讲解 -->
+          <div class="panel">
+            <div class="panel-head">
+              <svg class="ic-sm" viewBox="0 0 24 24"><path d="M4 6h16M4 12h12M4 18h9"/></svg>
+              <span>讲解</span>
+              <button class="btn btn-quiet btn-sm" id="btnTeachAgain" style="margin-left:auto;height:26px;font-size:11.5px;padding:0 8px">重讲本页</button>
+            </div>
+            <div class="teach-flow" id="teachFlow"></div>
+            <div class="panel-body" style="border-top:1px solid var(--line);padding:11px 15px">
+              <div class="meter-row">
+                <span>进度</span>
+                <div class="meter"><div class="meter-fill" id="learnMeter" style="width:0"></div></div>
+                <span class="mono" id="learnMeterTxt">1 / 1</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 问答 -->
+          <div class="panel">
+            <div class="panel-head">
+              <svg class="ic-sm" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.6-.7L3 21l1.9-4.4A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>
+              <span>提问</span>
+              <button class="btn btn-quiet btn-sm" id="btnClearInk" style="margin-left:auto;height:26px;font-size:11.5px;padding:0 8px">清空圈画</button>
+            </div>
+            <div class="qa-list" id="qaList">
+              <div class="qa-empty" id="qaEmpty">
+                在幻灯片上圈一处，或者直接在下面输入问题
+              </div>
+            </div>
+            <div class="ask-bar">
+              <input class="ask-input" id="askInput" placeholder="直接问也行…">
+              <button class="ask-send" id="askSend" disabled title="发送">
+                <svg class="ic-sm" viewBox="0 0 24 24"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-ghost btn-sm" id="btnLearnPrev">上一页</button>
+            <button class="btn btn-ghost btn-sm" id="btnLearnNext">下一页</button>
+            <button class="btn btn-quiet btn-sm" id="btnLearnBack" style="margin-left:auto">回到课件</button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 全屏时的浮动控制条 -->
+      <div class="imm-bar" id="immBar" hidden>
+        <button class="imm-btn" id="immPrev" title="上一页（←）">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M15 6 9 12l6 6"/></svg>
+        </button>
+        <span class="imm-pg mono" id="immPg">1 / 1</span>
+        <button class="imm-btn" id="immNext" title="下一页（→）">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <span class="imm-sep"></span>
+        <button class="imm-btn imm-btn-text" id="immAsk">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.6-.7L3 21l1.9-4.4A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>
+          提问
+        </button>
+        <button class="imm-btn imm-btn-text" id="immExit">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+          退出
+        </button>
+      </div>
+
+      <!-- 全屏时的讲解字幕 -->
+      <div class="imm-sub" id="immSub" hidden>
+        <span class="imm-sub-k" id="immSubK" data-k="P">P</span>
+        <span class="imm-sub-t" id="immSubT"></span>
+      </div>
+
+      <!-- 全屏提问浮层：圈画后自动弹出，回答也在这里 -->
+      <div class="imm-toast" id="immToast" hidden>
+        <div class="imm-toast-head">
+          <span class="imm-toast-title" id="immToastTitle">你想问这处什么</span>
+          <button class="imm-toast-x" id="immToastClose" title="关闭">
+            <svg class="ic-sm" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="imm-toast-log" id="immToastLog"></div>
+        <div class="imm-toast-ask">
+          <input class="imm-ask-input" id="immAskInput" placeholder="写下你的问题，回车发送">
+          <button class="imm-ask-send" id="immAskSend" disabled>
+            <svg class="ic-sm" viewBox="0 0 24 24"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast-host" id="toastHost"></div>
+
+<!-- 添加模型服务 -->
+<div class="modal" id="provModal" hidden>
+  <div class="modal-mask" id="provMask"></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <span class="modal-title">接入其他模型服务</span>
+      <button class="modal-x" id="provClose" title="关闭">
+        <svg class="ic-sm" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label class="field-label" for="provTemplate">选一个服务</label>
+        <select class="select" id="provTemplate"></select>
+        <div class="field-help">选好后会自动填好地址，也可以手动改。</div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="provBase">Base URL</label>
+        <input class="input" id="provBase" placeholder="https://api.deepseek.com" spellcheck="false">
+      </div>
+      <div class="field">
+        <label class="field-label" for="provKey">API Key</label>
+        <input class="input" id="provKey" type="password" placeholder="sk-..." spellcheck="false" autocomplete="off">
+        <div class="field-help">密钥只存在这台电脑上，不会发给任何第三方。</div>
+      </div>
+      <div id="provResult"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="provTest">测试连接</button>
+      <button class="btn btn-primary" id="provSave" disabled>保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

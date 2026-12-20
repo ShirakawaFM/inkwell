@@ -1,13 +1,18 @@
-**Inkwell · 墨池 — feed it a textbook PDF, a handout, or a photo of a problem set. A local LLM turns it into a slide deck and then teaches you page by page.**
+<div align="center">
 
-PDFs are parsed on your machine, decks come in seven distinct layouts, and you can circle anything you don't understand to ask about it.
+<img src=".github/media/cover.svg" width="100%" alt="Inkwell · Read / Teach / Annotate" />
+
+**Turn a textbook PDF, handout or photo into a guided lesson. Circle anything on a slide to ask a follow-up question.**
+
+[Three steps](#three-steps)　 · 　[The seven layouts](#the-seven-layouts)　 · 　[Connecting a model](#connecting-a-model)
+
+</div>
 
 [简体中文](README.md) · English
 
 ![Version](https://img.shields.io/badge/version-1.0.0-blue) ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey) ![Electron](https://img.shields.io/badge/Electron-45-47848F) ![Node](https://img.shields.io/badge/Node.js-22-339933) ![License](https://img.shields.io/badge/license-MIT-green)
 
-> ⚠️ **Local-first. Nothing goes through a third-party server.**
-> PDF parsing, deck generation, teaching and Q&A all run on this machine. The model is either your local magpie gateway or an online service you configured with your own API key.
+> **PDF parsing runs locally.** If you choose an online model, the provider receives the content included in your requests.
 > Keys live in `data/providers.json` on disk and go nowhere except the provider you chose.
 >
 > Personal tool. Not affiliated with any publisher or model vendor.
@@ -249,3 +254,5 @@ It's a scan. Screenshot the pages you need and upload as images — those go thr
 ## License
 
 [MIT](LICENSE)
+
+<img src=".github/media/signature.svg" width="100%" alt="ShirakawaFM" />

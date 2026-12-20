@@ -1,13 +1,18 @@
-**墨池 · Inkwell — 把教材、讲义或题目照片交给本机的大模型，它拆成课件，再一页一页讲给你听。**
+<div align="center">
 
-PDF 在本机解析，课件有七种版式，圈出不懂的地方就能问，资料不出这台电脑。
+<img src=".github/media/cover.svg" width="100%" alt="Inkwell · Read / Teach / Annotate" />
+
+**把教材 PDF、讲义或题目照片变成一堂课。墨池逐页讲解，遇到没听懂的地方，直接圈起来问。**
+
+[三步跑起来](#三步跑起来)　 · 　[课件有七种版式](#课件有七种版式)　 · 　[圈画提问](#圈画提问)
+
+</div>
 
 简体中文 · [English](README_EN.md)
 
 ![Version](https://img.shields.io/badge/version-1.0.0-blue) ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey) ![Electron](https://img.shields.io/badge/Electron-45-47848F) ![Node](https://img.shields.io/badge/Node.js-22-339933) ![License](https://img.shields.io/badge/license-MIT-green)
 
-> ⚠️ **本地优先，不经过任何第三方服务器。**
-> PDF 解析、课件生成、讲解、问答全部在这台电脑上完成；调用的模型要么是本机 magpie 网关，要么是你自己填 API Key 的在线服务。
+> **PDF 在本机解析。** 如果选择在线模型，请求中包含的教材内容或提问会发送给所选服务商。
 > 密钥只存在本机 `data/providers.json`，除了发给对应的服务商，不会去别处。
 >
 > 本项目是个人自用工具，与任何教材出版社、模型厂商都没有关系。
@@ -254,3 +259,5 @@ node build.mjs
 ## License
 
 [MIT](LICENSE)
+
+<img src=".github/media/signature.svg" width="100%" alt="ShirakawaFM" />

@@ -19,6 +19,7 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { readChatStream } from './lib/chat-stream.mjs';
 import { extractPdfText } from './lib/pdf.mjs';
 import embedMod from './lib/embed.cjs';
 
@@ -291,41 +292,7 @@ async function chatStream({ model, messages, temperature = 0.6, maxTokens, signa
     throw new Error(target.provider + ' 返回 ' + res.status + '：' + text.slice(0, 300));
   }
 
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder('utf-8');
-  let buf = '';
-  let full = '';
-  let usage = null;
-  let finishReason = null;
-
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buf += decoder.decode(value, { stream: true });
-
-    // SSE：按行切，兼容 \r\n
-    let nl;
-    while ((nl = buf.indexOf('\n')) >= 0) {
-      const line = buf.slice(0, nl).replace(/\r$/, '');
-      buf = buf.slice(nl + 1);
-      if (!line.startsWith('data:')) continue;
-      const payload = line.slice(5).trim();
-      if (!payload || payload === '[DONE]') continue;
-      let json;
-      try { json = JSON.parse(payload); } catch { continue; }
-      if (json.usage) usage = json.usage;
-      const ch = json.choices && json.choices[0];
-      if (!ch) continue;
-      if (ch.finish_reason) finishReason = ch.finish_reason;
-      const d = ch.delta || {};
-      if (d.content) {
-        full += d.content;
-        if (onDelta) onDelta(d.content);
-      }
-    }
-  }
-
-  return { text: full, usage, finishReason };
+  return readChatStream(res.body, onDelta);
 }
 
 /** 非流式调用，适合结构化输出 */
